@@ -32,6 +32,12 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest and TDVF(gue
 * https://github.com/intel/tdx/tree/kvm
   old branches. corresonding tags is a format of tdx-kvm-<date>-<base version> e.g. tdx-kvm-2021.11.24-v5.16-rc1
   This tree is being deprecated.
+### configurations
+enable following configs
+* CONFIG_INTEL_TDX_HOST=y
+* CONFIG_KVM=y
+* CONFIG_KVM_INTEL
+* CONFIG_KVM_MMU_PRIVATE=y
 ## TDX qemu
 * https://github.com/intel/qemu-tdx/tree/tdx-upstream
   The tree that includes patches for upstreaming. This corresponds to kvm-upstream repo. tag: tdx-upstream-<postfix>
@@ -39,13 +45,49 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest and TDVF(gue
   tdx-upstream + more patches for future submission. E.g. off-TD debug, UPM.
 * https://github.com/intel/qemu-tdx/tree/tdx
   The old tree. This branch is being deprecated. tag: tdx-qemu-<date>-<base version>
+### configurations
+* configure --enable-kvm --target-list=x86_64-softmmu
+### command line
+- create TDX confidential computing object
+- specify KVM (and KVM vm_type)
+- specify q35 chipset
+- specify TDVF as guest BIOS
+- specify split ircqhip
+- disable PIC and PIT
+
+* for tdx-upstream
+qemu-system-x86_64 \
+  -object tdx-guest,id=tdx0,debug=off,sept-ve-disable=on \
+  -machine confidential-guest-support=tdx0 \
+  -machine q35,accel=kvm \
+  -bios ${PATH_TO_TDVF} \
+  -machine kernel-irqchip=split,pic=off,pit=off \
+  (add more qemu command line you want)
+
+* for tdx
+  -object tdx-guest,id=tdx0,debug=off,sept-ve-disable=on \
+  -machine confidential-guest-support=tdx0 \
+  -machine q35,accel=kvm,kvm-type=tdx \
+  -device loader,file=${OVMF} \
+  -machine kernel-irqchip=split,pic=off,pit=off
+
+If UPM is wanted
+- UPM (Unmapping Process Memory): create memfd-private backend
+  -object memory-backend-memfd-private,id=ram1,size=${MEM} \
+  -machine memory-backend=ram1
+
 ## guest TD
 * https://github.com/intel/tdx/tree/guest-upstream
   This tree that includes patches for upstreaming
 * https://github.com/intel/tdx/tree/guest
   This tree is stable but old.
+
 ## TDVF
 * https://github.com/tianocore/edk2-staging/tree/TDVF
   Upstreaming tree.
 * https://github.com/tianocore/edk2
   EKD2 master branch. Some TDVF features has been merged.
+
+## kvm-unit-tests
+* https://github.com/intel/kvm-unit-tests-tdx
+
