@@ -3,7 +3,7 @@
 [documentation on TDX KVM ](https://github.com/intel/tdx/blob/kvm-upstream-workaround/KVM-TDX.README.md)
 
 # How to test TDX KVM
-You need the four following component, TDX KVM, TDX qemu, TDX guest and TDVF(guest OS).
+You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest OS) and kvm-unit-tests.
 
 ## Repository combinations
 
