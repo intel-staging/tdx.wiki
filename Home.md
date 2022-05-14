@@ -39,7 +39,7 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 enable following configs
 * CONFIG_INTEL_TDX_HOST=y
 * CONFIG_KVM=y
-* CONFIG_KVM_INTEL
+* CONFIG_KVM_INTEL=y
 * CONFIG_KVM_MMU_PRIVATE=y
 ## TDX qemu
 * https://github.com/intel/qemu-tdx/tree/tdx-upstream
