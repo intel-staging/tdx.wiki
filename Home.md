@@ -83,12 +83,16 @@ If UPM is wanted
   This tree that includes patches for upstreaming
 * https://github.com/intel/tdx/tree/guest
   This tree is stable but old.
-
+### configurations
+- CONFIG_INTEL_TDX_GUEST=y
+- CONFIG_INTEL_TDX_ATTESTATION=y
 ## TDVF
 * https://github.com/tianocore/edk2-staging/tree/TDVF
   Upstreaming tree.
 * https://github.com/tianocore/edk2
   EKD2 master branch. Some TDVF features has been merged.
+### How to compile
+Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
 
 ## kvm-unit-tests
 * https://github.com/intel/kvm-unit-tests-tdx
