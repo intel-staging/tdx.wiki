@@ -27,6 +27,7 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest and TDVF(gue
 * https://github.com/intel/tdx/tree/kvm-upstream-workaround
   kvm-upstreaming + more patches for future submission to upstream. E.g. PMU support, off-TD debug, UPM support.
   tag: kvm-upstream-<date>-<base version>-workaround
+  This tree includes also selftest for TDX KVM.
 * https://github.com/intel/tdx/tree/host-upstream
   the branch that includes x86 TDX host patches.
 * https://github.com/intel/tdx/tree/kvm
@@ -96,4 +97,6 @@ Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
 
 ## kvm-unit-tests
 * https://github.com/intel/kvm-unit-tests-tdx
+### how to run TDX related tests
+Please refer to https://github.com/intel/kvm-unit-tests-tdx#unit-test-in-tdx-environment
 
