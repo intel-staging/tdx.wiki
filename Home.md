@@ -32,6 +32,8 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest and TDVF(gue
 * https://github.com/intel/tdx/tree/kvm
   old branches. corresonding tags is a format of tdx-kvm-<date>-<base version> e.g. tdx-kvm-2021.11.24-v5.16-rc1
   This tree is being deprecated.
+* https://git.kernel.org/pub/scm/virt/kvm/kvm.git/?h=kvm-tdx-5.17
+  The tree that includes posted patches for v5.17
 ### configurations
 enable following configs
 * CONFIG_INTEL_TDX_HOST=y
