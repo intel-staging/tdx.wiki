@@ -23,15 +23,15 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 ## TDX KVM: 
 * https://github.com/intel/tdx/tree/kvm-upstream
   The tree that includes patches sent for upstreaming. So some features can be missing.
-  This is based on host-upstream branch. tag: kvm-upstream-<date>-<base version>
+  This is based on host-upstream branch. tag: kvm-upstream-/date/-/base version/
 * https://github.com/intel/tdx/tree/kvm-upstream-workaround
   kvm-upstreaming + more patches for future submission to upstream. E.g. PMU support, off-TD debug, UPM support.
-  tag: kvm-upstream-<date>-<base version>-workaround
+  tag: kvm-upstream-/date/-/base version/-workaround
   This tree includes also selftest for TDX KVM.
 * https://github.com/intel/tdx/tree/host-upstream
   the branch that includes x86 TDX host patches.
 * https://github.com/intel/tdx/tree/kvm
-  old branches. corresonding tags is a format of tdx-kvm-<date>-<base version> e.g. tdx-kvm-2021.11.24-v5.16-rc1
+  old branches. corresonding tags is a format of tdx-kvm-/date/-/base version/ e.g. tdx-kvm-2021.11.24-v5.16-rc1
   This tree is being deprecated.
 * https://git.kernel.org/pub/scm/virt/kvm/kvm.git/?h=kvm-tdx-5.17
   The tree that includes posted patches for v5.17
@@ -43,11 +43,11 @@ enable following configs
 * CONFIG_KVM_MMU_PRIVATE=y
 ## TDX qemu
 * https://github.com/intel/qemu-tdx/tree/tdx-upstream
-  The tree that includes patches for upstreaming. This corresponds to kvm-upstream repo. tag: tdx-upstream-<postfix>
+  The tree that includes patches for upstreaming. This corresponds to kvm-upstream repo. tag: tdx-upstream-/postfix/
 * https://github.com/intel/qemu-tdx/tree/tdx-upstream-wip
   tdx-upstream + more patches for future submission. E.g. off-TD debug, UPM.
 * https://github.com/intel/qemu-tdx/tree/tdx
-  The old tree. This branch is being deprecated. tag: tdx-qemu-<date>-<base version>
+  The old tree. This branch is being deprecated. tag: tdx-qemu-/date/-/base version/
 ### configurations
 * configure --enable-kvm --target-list=x86_64-softmmu
 ### command line
