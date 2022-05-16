@@ -110,5 +110,5 @@ Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
 Please refer to https://github.com/intel/kvm-unit-tests-tdx#unit-test-in-tdx-environment
 
 ## libvirt
-* TODO
+* https://github.com/intel/libvirt-tdx
 
