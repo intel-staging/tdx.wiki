@@ -95,6 +95,10 @@ If UPM is wanted
 ### How to compile
 Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
 
+## TDX grub
+* https://github.com/intel/grub-tdx
+  TDX grub. If you would like to boot with grub instead of direct qemu loading with TDX, TDX grub is needed.
+
 ## kvm-unit-tests
 * https://github.com/intel/kvm-unit-tests-tdx
 ### how to run TDX related tests
