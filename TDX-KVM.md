@@ -12,12 +12,17 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 * [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-upstream
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
+* [grub] https://github.com/intel/grub-tdx/
 
 ### Feature branches
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream-workaround
 * [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-upstream-wip
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
+* [grub] https://github.com/intel/grub-tdx/
+
+note: tdx grub is needed if you would like to boot with grub.
+If qemu direct boot(-kernel -append, -initrd options) is used, tdx grub isn't needed.
 
 # Repositories, Branches and Tags
 ## TDX KVM: 
@@ -53,7 +58,7 @@ enable following configs
 ### command line
 - create TDX confidential computing object
 - specify KVM (and KVM vm_type)
-- specify q35 chipset
+- specify q35 chipset (At this point only q35 is supported. piix4 and microvm aren't supported.)
 - specify TDVF as guest BIOS
 - specify split ircqhip
 - disable PIC and PIT
