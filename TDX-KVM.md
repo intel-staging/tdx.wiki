@@ -112,3 +112,11 @@ Please refer to https://github.com/intel/kvm-unit-tests-tdx#unit-test-in-tdx-env
 ## libvirt
 * https://github.com/intel/libvirt-tdx
 
+## tdx-tools
+* https://github.com/intel/tdx-tools
+Linux stack for TDX
+
+## TDX shims
+* https://github.com/intel/shim-tdx
+a first-stage UEFI bootloader. Slimed version of TDVF.
+
