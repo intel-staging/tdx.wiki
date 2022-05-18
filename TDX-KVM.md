@@ -120,3 +120,9 @@ Linux stack for TDX
 * https://github.com/intel/shim-tdx
 a first-stage UEFI bootloader. Slimed version of TDVF.
 
+## SEAMLDR (NP-SEAMLDR, P-SEAMLDR)
+* https://github.com/intel/seam-loader
+
+## TDX module
+* https://github.com/intel/tdx-module
+
