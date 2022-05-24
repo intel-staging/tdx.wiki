@@ -94,11 +94,9 @@ If UPM is wanted
 - CONFIG_INTEL_TDX_ATTESTATION=y
 ## TDVF
 * https://github.com/tianocore/edk2-staging/tree/TDVF
-  Upstreaming tree.
+  Upstreaming tree.Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
 * https://github.com/tianocore/edk2
-  EKD2 master branch. Some TDVF features has been merged.
-### How to compile
-Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
+  EKD2 master branch. Some TDVF features has been merged. Please refer to https://github.com/tianocore/edk2/blob/master/OvmfPkg/IntelTdx/README
 
 ## TDX grub
 * https://github.com/intel/grub-tdx
