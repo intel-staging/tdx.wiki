@@ -84,6 +84,11 @@ If UPM is wanted
   -object memory-backend-memfd-private,id=ram1,size=${MEM} \
   -machine memory-backend=ram1
 
+If KVM gmem is wanted: Any memory backend is usable. Add "private=on" property
+- kvm gmem: create gmem fd for backend
+  -object memory-backend-xxx,id=ram1,size=${MEM},private=on\
+  -machine memory-backend=ram1
+
 ## guest TD
 * https://github.com/intel/tdx/tree/guest-upstream
   This tree that includes patches for upstreaming
