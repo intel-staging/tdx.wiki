@@ -46,6 +46,9 @@ enable following configs
 * CONFIG_KVM=y
 * CONFIG_KVM_INTEL=y
 * CONFIG_KVM_MMU_PRIVATE=y
+When loading kvm_intel, use module parameter "kvm_intel.tdx=on". By default TDX support is disabled.
+For automation, add it to kernel command line, or edit modules.conf.
+
 ## TDX qemu
 * https://github.com/intel/qemu-tdx/tree/tdx-upstream
   The tree that includes patches for upstreaming. This corresponds to kvm-upstream repo. tag: tdx-upstream-/postfix/
