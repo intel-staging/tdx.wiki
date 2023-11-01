@@ -8,30 +8,28 @@
 <h2>Qemu Command Reference</h2>
 <p><strong>Guest network interface</strong></p>
 <ul>
-<li>For host without bridge, we use qemu hostfwd </li>
-
-</ul>
-<blockquote><p>-device virtio-net-pci,netdev=nic0 \
+<li>For host without bridge, we use qemu hostfwd(default in test case) </li>
+<p></ul></p>
+<blockquote><p>-device virtio-net-pci,netdev=nic0
 -netdev user,id=nic0,hostfwd=tcp::10022-:22</p>
 </blockquote>
 <ul>
-<li>For host with bridge</li>
-
-</ul>
-<blockquote><p>-device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 \
+<li>For host with bridge(need to setup bridge first)</li>
+<p></ul></p>
+<blockquote><p>-device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56
 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on</p>
 </blockquote>
 <p><strong>Guest console in stdio</strong></p>
-<blockquote><p>-chardev stdio,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux \
+<blockquote><p>-chardev stdio,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux
 -serial chardev:mux </p>
 </blockquote>
-<p><strong>Run guest in daemonize</strong></p>
-<blockquote><p>-chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux \
--serial chardev:mux \
+<p><strong>Run guest in daemonize(default in test cases)</strong></p>
+<blockquote><p>-chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux
+-serial chardev:mux
 -daemonize</p>
 </blockquote>
 <h2>Case Details</h2>
-<p>Note: Use host bridge, run guest in daemonize</p>
+<p>Note: Use qemu hostfwd for guest network interface, run guest in daemonize</p>
 <h3>TDX Sanity Test</h3>
 <h4><strong>Case ID:</strong> 001 tdx_enabled</h4>
 <p><strong>Test Purpose:</strong> Check if TDX is enabled in host and guest.</p>
@@ -51,12 +49,11 @@
 <br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized&quot;
 <br>[  98.522910] tdx: TDX module initialized.</li>
 <li>Create VM
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>After VM boots up, check tdx_guest on VM.
 <br>(1) cat /proc/cpuinfo |grep tdx_guest
 <br>(2) ls /dev/tdx_guest</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX feature is enabled in host and guest</p>
 <h4><strong>Case ID:</strong> 002 TDX_VMX_coexit</h4>
 <p><strong>Test Purpose:</strong> Check whether TDX and VMX guests can co-exist.</p>
@@ -69,11 +66,10 @@
 <br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized&quot;
 <br>[  98.522910] tdx: TDX module initialized.</li>
 <li>Create TDX guest.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10023-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Create legacy guest.
-<br>qemu-system-x86_64  -accel kvm -cpu host  -drive file=centos-9-embargo_intel_next_2.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0,bootindex=0 -m 4096 -monitor pty -smp 1  -cpu host -device virtio-net-pci,netdev=nic0,mac=00:4d:50:4d:2b:94 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on  -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
-
-</ol>
+<br>qemu-system-x86_64  -accel kvm -cpu host  -drive file=centos-9-embargo_intel_next_2.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0,bootindex=0 -m 4096 -monitor pty -smp 1  -cpu host -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<p></ol></p>
 <p><strong>Expected Result:</strong> These two guests can boot up successfully.</p>
 <h4><strong>Case ID:</strong> 003 TDX_VMX_NOEPT </h4>
 <p><strong>Test Purpose:</strong> Check when EPT=no, TDX guest should not be created.</p>
@@ -86,7 +82,7 @@
 <br>(1) rmmod kvm_intel
 <br>(2) modprobe kvm_intel tdx=1 pt_mode=1 ept=0</li>
 <li>Create TDX guest.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Get the error information.
 <br>(1) We get the following qemu output.
 <br>qemu-system-x86_64: -accel kvm: vm-type X86_TDX_VM not supported by KVM
@@ -94,8 +90,7 @@
 <br>dmesg | grep TDX
 <br>...
 <br>[ 2992.482851] TDX requires mmio caching.  Please enable mmio caching for TDX.</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Fail to create TDX guest when EPT is disabled</p>
 <h4><strong>Case ID:</strong> 004 tdx_tsc_config</h4>
 <p><strong>Test Purpose:</strong> Check TSC function in TDX guest</p>
@@ -124,7 +119,7 @@ Time Stamp Counter/Core Crystal Clock Information (0x15):</p>
 Host tsc frequency = ECX * EBX / EAX</p>
 </li>
 <li><p>Create TDX guest
-<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::16391-:22 -bios /usr/local/share/qemu/OVMF.fd</p>
+<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd</p>
 </li>
 <li><p>Check TSC value on guest</p>
 <p>(1) Check leaf 0x15 (which is related to TSC)</p>
@@ -136,7 +131,7 @@ Guest tsc frequency = ECX * EBX / EAX
 Guest should have the same Guest tsc frequency as the host.</p>
 </li>
 <li><p>Re-create TDX guest with tsc-frequency=3000000000
-<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux  -nodefaults -daemonize -cpu host,tsc-freq=3000000000 -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::50969-:22 -bios /usr/local/share/qemu/OVMF.fd</p>
+<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux  -nodefaults -daemonize -cpu host,tsc-freq=3000000000 -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10023-:22 -bios /usr/local/share/qemu/OVMF.fd</p>
 </li>
 <li><p>Check TSC value on guest
 <br># dmesg | grep -i tsc
@@ -154,8 +149,7 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>Guest tsc frequency = ECX * EBX / EAX
 <br>Guest tsc frequency should equal to the configured value 3000000000</p>
 </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Without tsc-frequency set, guest should have the same TSC value as the host; when set tsc-frequency, TSC value can be configured successfully for TDX guest.</p>
 <h4><strong>Case ID:</strong> 005 tdx_debugon_nmi</h4>
 <p><strong>Test Purpose:</strong> Check whether TDX guest can boot up with debug=on, and run &quot;nmi&quot; in qemu monitor.</p>
@@ -165,10 +159,9 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=on
-<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::40920-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Login qemu monitor, and run &quot;nmi&quot;</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest works with &quot;nmi&quot; in qemu monitor with debug=on</p>
 <h4><strong>Case ID:</strong> 006 tdx_debugoff_nmi</h4>
 <p><strong>Test Purpose:</strong> Check whether TDX guest can boot up with debug=off, and run &quot;nmi&quot; in qemu monitor.</p>
@@ -178,10 +171,9 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=off.
-<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on  -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::37390-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on  -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Login qemu monitor, and run &quot;nmi&quot;</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest works with &quot;nmi&quot; in qemu monitor with debug=off</p>
 <h4><strong>Case ID:</strong> 007 tdx_huge_resource_VM</h4>
 <p><strong>Test Purpose:</strong> Check whether one TDX guest with half cpu and half memory of the platform</p>
@@ -194,9 +186,8 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>grep -c processor /proc/cpuinfo
 <br>free -h | grep Mem | awk &#39;{print $4}&#39; | awk -FG &#39;{print $1}&#39;</li>
 <li>Create TDX guest with half memory and half cpu numbers of the platform.
-<br>qemu-system-x86_64 -accel kvm -cpu host -smp 112 -m 121G -object tdx-guest,id=tdx,debug=on -machine q35,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=121G  -nographic -vga none -drive file=/share/xvs/var/tmp-img_tdx_huge_resource_VM_1690940795,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::45728-:22 -bios /usr/local/share/qemu/OVMF.fd -chardev stdio,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -monitor chardev:mux</li>
-
-</ol>
+<br>qemu-system-x86_64 -accel kvm -cpu host -smp 112 -m 121G -object tdx-guest,id=tdx,debug=on -machine q35,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=121G  -nographic -vga none -drive file=/share/xvs/var/tmp-img_tdx_huge_resource_VM_1690940795,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd -chardev stdio,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -monitor chardev:mux</li>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <h4><strong>Case ID:</strong> 008 tdx_1vcpus_10times</h4>
 <p><strong>Test Purpose:</strong> Check whether 1 vcpu TDX guest can be created 10 times continuously</p>
@@ -206,11 +197,10 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with 1 vcpu.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Destroy guest</li>
 <li>Repeat step1 and step2 10 times</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <h4><strong>Case ID:</strong> 009 tdx_4vcpus_1socket_10times</h4>
 <p><strong>Test Purpose:</strong> Check whether 4 vcpu and 1 socket TDX guest can be created 10 times continuously</p>
@@ -220,11 +210,10 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with 4 vcpu 1 socket
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4,sockets=1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4,sockets=1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Destroy guest</li>
 <li>Repeat step1 and step2 10 times</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <h4><strong>Case ID:</strong> 010 tdx_4vcpus_2sockets_5times</h4>
 <p><strong>Test Purpose:</strong> Check whether 4 vcpu and 2 socks TDX guest can be created 5 times continuously</p>
@@ -234,11 +223,10 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with 4 vcpu and 2 socks
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4,sockets=2 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4,sockets=2 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Destroy guest</li>
 <li>Repeat step1 and step2 5 times</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <h4><strong>Case ID:</strong> 011 tdx_2TD_VM</h4>
 <p><strong>Test Purpose:</strong> Check whether 2 TDX guest can be created together</p>
@@ -249,11 +237,10 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>[  3.169957] tdx: TDX initialized.</p>
 </li>
 <li><p>Create 2 TDX guests on one host
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</p>
-<p>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next_2.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:ee:72:58 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</p>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</p>
+<p>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next_2.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10023-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</p>
 </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <h3>TDX Functional Test</h3>
 <p><strong>Case ID:</strong> 012 tdx_disabled</p>
@@ -267,10 +254,9 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>(3) cat /sys/module/kvm_intel/parameters/tdx
 N</li>
 <li>Create TDX guest
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Get error information</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> When TDX is disabled in host, we will fail to create td guest</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 013 tdx_8vcpus</p>
@@ -281,9 +267,8 @@ N</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with 8 vcpus.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
-
-</ol>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest with 8 vcpus can boot up successfully.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 014 tdx_NO_TDVF</p>
@@ -294,10 +279,9 @@ N</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest without OVMF.fd
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize</li>
 <li>Get error: memory_region_init_ram_gmem: error creating gmem: Invalid argument</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest cannot boot up without TDVF</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 015 TDX_build_kernel</p>
@@ -309,10 +293,9 @@ N</li>
 <br>[  0.240761] tdx: using preloaded SEAM module
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Login guest and build kernel</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Kernel can be built successfully.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 016 TDX_debug_on</p>
@@ -324,9 +307,8 @@ N</li>
 <br>[  0.240761] tdx: using preloaded SEAM module
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=on
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
-
-</ol>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest can boot up successfully.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 017 TDX_debug_off</p>
@@ -338,9 +320,8 @@ N</li>
 <br>[  0.240761] tdx: using preloaded SEAM module
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=off
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
-
-</ol>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest can boot up successfully.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 018 TDX_debugoff_earlyprink</p>
@@ -352,10 +333,9 @@ N</li>
 <br>[  0.240761] tdx: using preloaded SEAM module
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=off, and &quot;earlyprintk&quot; appended in guest kernel command line, for example &quot;earlyprintk=ttyS0,115200&quot;
-<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -nodefaults -daemonize -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -kernel /boot/kvm-vmlinuz -initrd /boot/initramfs-kvm.img -append &#39;root=UUID=5cf6ccb0-3db3-42d2-921e-35cdd67a69bb ro console=hvc0 intel_iommu=on earlyprintk=ttyS0,115200 &#39;  -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -bios /usr/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -nodefaults -daemonize -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -kernel /boot/kvm-vmlinuz -initrd /boot/initramfs-kvm.img -append &#39;root=UUID=5cf6ccb0-3db3-42d2-921e-35cdd67a69bb ro console=hvc0 intel_iommu=on earlyprintk=ttyS0,115200 &#39;  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/share/qemu/OVMF.fd</li>
 <li>TDX guest boot up successfully.</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest can boot up successfully with debug=off and &quot;earlyprintk&quot;.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 019 tdx_hdevents_in5sec</p>
@@ -368,7 +348,7 @@ N</li>
 <br>[  3.169957] tdx: TDX initialized.</p>
 </li>
 <li><p>Create TDX guest with pmu=on
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host,pmu=on -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd </p>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host,pmu=on -smp 8 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd </p>
 </li>
 <li><p>After TDX guest boots up successfully, run the following command line to collect some hardware events during last 5 second.</p>
 <p>perf stat -e cache-misses -e instructions -e branch-misses -e bus-cycles -e branch-instructions -e L1-dcache-loads -a -- sleep 5</p>
@@ -383,8 +363,7 @@ N</li>
 4,227,460,587 L1-dcache-loads</p>
 <p>5.336306380 seconds time elapsed</p>
 </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Hardware events are generated correctly while TDX guest is running.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 020 tdx_VMP_cpu_onoff</p>
@@ -395,7 +374,7 @@ N</li>
 <br># dmesg | grep -i tdx
 <br>[  0.240761] tdx: using preloaded SEAM module
 <br>[  3.169957] tdx: TDX initialized.</li>
-<li>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<li>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Offline some cpu on host
 echo 0 &gt; /sys/devices/system/cpu/cpu17/online
 echo 0 &gt; /sys/devices/system/cpu/cpu60/online
@@ -405,8 +384,7 @@ echo 0 &gt; /sys/devices/system/cpu/cpu109/online</li>
 echo 1 &gt; /sys/devices/system/cpu/cpu17/online
 echo 1 &gt; /sys/devices/system/cpu/cpu60/online
 echo 1 &gt; /sys/devices/system/cpu/cpu109/online</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX works correctly with host cpu off/on</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 021 tdx_31guests</p>
@@ -417,10 +395,9 @@ echo 1 &gt; /sys/devices/system/cpu/cpu109/online</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create 1 TDX guest
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Repeat step 2, create 31 td guest in total</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> 31 TD guests can bootup together. No host kernel oops.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 022 TDX_16G_4guests_20times</p>
@@ -431,11 +408,10 @@ echo 1 &gt; /sys/devices/system/cpu/cpu109/online</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create 4 TDX guests with 16G memory.
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>When TDX guests boots up successfully, kill all the TD guests.</li>
 <li>Repeat 20 times.</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX guests can be created and destroyed successfully. No host kernel oops.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 023 tdx_uefi</p>
@@ -445,8 +421,7 @@ echo 1 &gt; /sys/devices/system/cpu/cpu109/online</li>
 <li>Boot host and check TDX module in dmesg.
 <br>dmesg | grep -E &quot;tdx: TDX module&quot;
 <br>[  270.134879] tdx: TDX module: attributes 0x0, vendor_id 0x8086, major_version 1, minor_version 5, build_date 20230420, build_num 507</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TDX SEAM modules are loaded by UEFI successfully.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 024 tdx_cpuoff_pinedVMdown</p>
@@ -457,7 +432,7 @@ echo 1 &gt; /sys/devices/system/cpu/cpu109/online</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TD guest with 64 vcpu
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 64 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 64 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>Pin Qemu to host cpu
 <br>pid=<code>ps -edf | grep qemu | grep -v grep | awk &#39;{print $2}&#39;</code>
 <br>taskset -pc 18 $pid</li>
@@ -471,8 +446,7 @@ echo 0 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <li>Restore cpu 18
 echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <li>Repeat step 2~7 20 times</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Host works well, no crash information found</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 025 tdx_tsc_deadline_enable</p>
@@ -483,12 +457,11 @@ echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Boot a TD guest
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 4 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>TD VM can boot up successfully and tsc deadline is enabled by default
 <br>Verify that TD guest can see tsc-deadline feature:
 <br>lscpu |grep tsc_deadline_timer </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TSC deadline can be enabled by default on TD guests.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 026 tdx_tsc_deadline_disable</p>
@@ -499,12 +472,11 @@ echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Boot a TD guest with “-tsc-deadline”, e.g., “-cpu host,-tsc-deadline”
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host,-tsc-deadline -smp 4 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host,-tsc-deadline -smp 4 -m 4096M -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
 <li>TD VM can boot up successfully with -tsc-deadline.
 <br>Verify that TD guest cannot see tsc-deadline feature:
 <br>“lscpu |grep tsc_deadline_timer | wc -l” should output 0</li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> TSC deadline can be disabled successfully on TD guests.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 027 tdx_vsock_vm_server</p>
@@ -522,7 +494,7 @@ echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <br>   → cd src</p>
 </li>
 <li><p>Boot TD guest
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd -device vhost-vsock-pci,guest-cid=3</p>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd -device vhost-vsock-pci,guest-cid=3</p>
 </li>
 <li><p>Login guest, install iperf with vsock support on guest</p>
 </li>
@@ -539,8 +511,7 @@ echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 </li>
 <li><p>Get the iperf data.</p>
 </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Vsock works correctly on host and guest.</p>
 <p>&nbsp;</p>
 <p><strong>Case ID:</strong> 028 tdx_vsock_vm_client</p>
@@ -558,7 +529,7 @@ echo 1 &gt; /sys/devices/system/cpu/cpu18/online</li>
 <br>   → cd src</p>
 </li>
 <li><p>Boot TD guest
-<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd -device vhost-vsock-pci,guest-cid=3</p>
+<br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd -device vhost-vsock-pci,guest-cid=3</p>
 </li>
 <li><p>Login guest, install iperf with vsock support on guest</p>
 </li>
@@ -577,7 +548,5 @@ systemctl stop firewalld.service; systemctl disable firewalld.service  </p>
 </li>
 <li><p>Get the iperf data.</p>
 </li>
-
-</ol>
+<p></ol></p>
 <p><strong>Expected Result:</strong> Vsock works correctly on host and guest.</p>
-
