@@ -13,16 +13,25 @@
 <blockquote><p>-device virtio-net-pci,netdev=nic0
 -netdev user,id=nic0,hostfwd=tcp::10022-:22</p>
 </blockquote>
+</p>Login to VM: ssh -p 10022 user@localhost</p>
 <ul>
+<br>
 <li>For host with bridge(need to setup bridge first)</li>
 <p></ul></p>
 <blockquote><p>-device virtio-net-pci,netdev=nic0,mac=00:b8:8b:f1:04:56
 -netdev tap,id=nic0,br=virbr0,helper=/usr/local/libexec/qemu-bridge-helper,vhost=on</p>
 </blockquote>
+<p>Don't use the same MAC address for multiple VMs, which will cause MAC/IP conflict</p>
+<p>VM can get a normal IP address by cridge, you can check the ip in VM via GUI(vnc) or stdio</p>
+<p>Or get IP by mac using arp-scan: arp-scan -l -I virbr0|grep "00:b8:8b:f1:04:56"</p>
+<p>Login to VM: ssh $guest_ip<p>
+<br>
 <p><strong>Guest console in stdio</strong></p>
 <blockquote><p>-chardev stdio,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux
 -serial chardev:mux </p>
 </blockquote>
+<p>Login to VM directly in stdio</p>
+<br>
 <p><strong>Run guest in daemonize(default in test cases)</strong></p>
 <blockquote><p>-chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux
 -serial chardev:mux
@@ -46,7 +55,7 @@
 <br>[root@spr-2s5 ~]# dmesg | grep -E &quot;tdx: TDX module|tdx: SEAMRR enabled&quot;
 <br>[  97.578273] tdx: TDX module: atributes 0x0, vendor_id 0x8086, major_version 1, minor_version 0, build_date 20230206, build_num 457
 <br>[  98.522910] tdx: TDX module initialized.
-<br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized&quot;
+<br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized|tdx: module initialized&quot;
 <br>[  98.522910] tdx: TDX module initialized.</li>
 <li>Create VM
 <br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
@@ -63,7 +72,7 @@
 <br>[root@spr-2s5 ~]# dmesg | grep -E &quot;tdx: TDX module|tdx: SEAMRR enabled&quot;
 <br>[  97.578273] tdx: TDX module: atributes 0x0, vendor_id 0x8086, major_version 1, minor_version 0, build_date 20230206, build_num 457
 <br>[  98.522910] tdx: TDX module initialized.
-<br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized&quot;
+<br>[root@spr-2s5 ~]# dmesg |grep -E &quot;tdx: Successfully initialized TDX module|tdx: TDX module initialized|tdx: module initialized&quot;
 <br>[  98.522910] tdx: TDX module initialized.</li>
 <li>Create TDX guest.
 <br>qemu-system-x86_64 -accel kvm -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0 -chardev pty,id=mux,mux=on,signal=off -device virtio-serial -device virtconsole,chardev=mux -serial chardev:mux -cpu host -smp 1 -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10023-:22 -nodefaults -daemonize -bios /usr/local/share/qemu/OVMF.fd</li>
