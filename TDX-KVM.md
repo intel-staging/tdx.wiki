@@ -10,14 +10,14 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 ### minimal patches for upstreaming
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream-next: kvm-upstream + large page support
-* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-upstream
+* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-upstream
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
 * [grub] https://github.com/intel/grub-tdx/
 
 ### Feature branches
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream-workaround
-* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-upstream-wip
+* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-next
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
 * [grub] https://github.com/intel/grub-tdx/
@@ -51,17 +51,17 @@ When loading kvm_intel, use module parameter "kvm_intel.tdx=on". By default TDX 
 For automation, add it to kernel command line, or edit modules.conf.
 
 ## TDX qemu
-* https://github.com/intel/qemu-tdx/tree/tdx-upstream
-  The tree that includes patches for upstreaming. This corresponds to kvm-upstream repo. tag: tdx-upstream-/postfix/
-* https://github.com/intel/qemu-tdx/tree/tdx-upstream-wip
-  tdx-upstream + more patches for future submission. E.g. off-TD debug, UPM.
+* https://github.com/intel/qemu-tdx/tree/tdx-qemu-upstream
+  The tree that includes patches posting to QEMU community for upstream. This corresponds to kvm-upstream repo. tag: tdx-upstream-/postfix/
+* https://github.com/intel/qemu-tdx/tree/tdx-qemu-next
+  tdx-qemu-upstream + more patches for enhancement or debug/test. (Note, non-trivial TDX features, like off-TD debug, live migration, etc are not included in this branch)
 * https://github.com/intel/qemu-tdx/tree/tdx
   The old tree. This branch is being deprecated. tag: tdx-qemu-/date/-/base version/
 ### configurations
 * configure --enable-kvm --target-list=x86_64-softmmu
 ### command line
 - create TDX confidential computing object
-- specify KVM (and KVM vm_type)
+- specify KVM
 - specify q35 chipset (At this point only q35 is supported. piix4 and microvm aren't supported.)
 - specify TDVF as guest BIOS
 - specify split ircqhip
@@ -69,29 +69,11 @@ For automation, add it to kernel command line, or edit modules.conf.
 
 * for tdx-upstream
 qemu-system-x86_64 \
-  -object tdx-guest,id=tdx0,debug=off,sept-ve-disable=on \
-  -machine confidential-guest-support=tdx0 \
-  -machine q35,accel=kvm \
-  -bios ${PATH_TO_TDVF} \
-  -machine kernel-irqchip=split,pic=off,pit=off \
+  -object tdx-guest,id=tdx0 \
+  -machine q35,accel=kvm,confidential-guest-support=tdx0,kernel-irqchip=split,pic=off,pit=off \
+  -bios ${PATH_TO_TDVF} \\
+  
   (add more qemu command line you want)
-
-* for tdx
-  -object tdx-guest,id=tdx0,debug=off,sept-ve-disable=on \
-  -machine confidential-guest-support=tdx0 \
-  -machine q35,accel=kvm,kvm-type=tdx \
-  -device loader,file=${OVMF} \
-  -machine kernel-irqchip=split,pic=off,pit=off
-
-If UPM is wanted
-- UPM (Unmapping Process Memory): create memfd-private backend
-  -object memory-backend-memfd-private,id=ram1,size=${MEM} \
-  -machine memory-backend=ram1
-
-If KVM gmem is wanted: Any memory backend is usable. Add "private=on" property
-- kvm gmem: create gmem fd for backend
-  -object memory-backend-xxx,id=ram1,size=${MEM},private=on\
-  -machine memory-backend=ram1
 
 ## guest TD
 * https://github.com/intel/tdx/tree/guest-upstream
