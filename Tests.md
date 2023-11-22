@@ -168,8 +168,18 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=on
-<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=on -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd -monitor telnet:127.0.0.1:45454,nowait,server</li>
 <li>Login qemu monitor, and run &quot;nmi&quot;</li>
+<br>[root@emr-120485 ~]# telnet 127.0.0.1
+<br>Trying 127.0.0.1...
+<br>telnet: connect to address 127.0.0.1: Connection refused
+<br>[root@emr-120485 ~]# telnet 127.0.0.1 45454
+<br>Trying 127.0.0.1...
+<br>Connected to 127.0.0.1.
+<br>Escape character is '^]'.
+<br>QEMU 8.0.0 monitor - type 'help' for more information
+<br>(qemu) nmi
+<br>Note: ctrl+] to quit qemu monitor, enter "quit" in qemu monitor is to kill qemu process(kill vm)
 <p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest works with &quot;nmi&quot; in qemu monitor with debug=on</p>
 <h4><strong>Case ID:</strong> 006 tdx_debugoff_nmi</h4>
@@ -182,7 +192,16 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <li>Create TDX guest with -object,tdx-guest,debug=off.
 <br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on  -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd -monitor telnet:127.0.0.1:45454,nowait,server</li>
 <li>Login qemu monitor, and run &quot;nmi&quot;</li>
-<br>telnet 127.0.0.1 45454
+<br>[root@emr-120485 ~]# telnet 127.0.0.1
+<br>Trying 127.0.0.1...
+<br>telnet: connect to address 127.0.0.1: Connection refused
+<br>[root@emr-120485 ~]# telnet 127.0.0.1 45454
+<br>Trying 127.0.0.1...
+<br>Connected to 127.0.0.1.
+<br>Escape character is '^]'.
+<br>QEMU 8.0.0 monitor - type 'help' for more information
+<br>(qemu) nmi
+<br>Note: ctrl+] to quit qemu monitor, enter "quit" in qemu monitor is to kill qemu process(kill vm)
 <p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest works with &quot;nmi&quot; in qemu monitor with debug=off</p>
 <h4><strong>Case ID:</strong> 007 tdx_huge_resource_VM</h4>
