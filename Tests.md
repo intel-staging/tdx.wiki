@@ -180,8 +180,9 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <br>## dmesg | grep -i tdx
 <br>[  3.169957] tdx: TDX initialized.</li>
 <li>Create TDX guest with -object,tdx-guest,debug=off.
-<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on  -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd</li>
+<br>qemu-system-x86_64 -accel kvm -monitor pty  -nodefaults -daemonize -cpu host -smp 1  -m 4096 -object tdx-guest,id=tdx,debug=off -machine q35,hpet=off,kernel_irqchip=split,memory-encryption=tdx,memory-backend=ram1 -object memory-backend-ram,id=ram1,size=4096M,private=on  -nographic -vga none -drive file=centos-9-embargo_intel_next.qcow2,if=none,id=virtio-disk0 -device virtio-blk-pci,drive=virtio-disk0  -device virtio-net-pci,netdev=nic0 -netdev user,id=nic0,hostfwd=tcp::10022-:22 -bios /usr/local/share/qemu/OVMF.fd -monitor telnet:127.0.0.1:45454,nowait,server</li>
 <li>Login qemu monitor, and run &quot;nmi&quot;</li>
+<br>telnet 127.0.0.1 45454
 <p></ol></p>
 <p><strong>Expected Result:</strong> TDX guest works with &quot;nmi&quot; in qemu monitor with debug=off</p>
 <h4><strong>Case ID:</strong> 007 tdx_huge_resource_VM</h4>
@@ -258,6 +259,8 @@ Guest should have the same Guest tsc frequency as the host.</p>
 <ol>
 <li>Boot host and do the following operations.
 <br>(1) reload kvm_intel with tdx=0
+<br>rmmod kvm_intel
+<br>modprobe kvm_intel tdx=0
 <br>(2) rdmsr 0xfe --bitfield 15:15   → to check platform supports TDX-SEAM, it doesn’t ensure TDX-SEAM is not loaded and configured
 <br>1
 <br>(3) cat /sys/module/kvm_intel/parameters/tdx
