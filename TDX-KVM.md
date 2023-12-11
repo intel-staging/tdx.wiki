@@ -30,6 +30,8 @@ If qemu direct boot(-kernel -append, -initrd options) is used, tdx grub isn't ne
 * https://github.com/intel/tdx/tree/kvm-upstream
   The tree that includes patches sent for upstreaming. So some features can be missing.
   This is based on host-upstream branch. tag: kvm-upstream-/date/-/base version/
+* https://github.com/intel/tdx/tree/kvm-upstream-next
+  The tree includes kvm-upstream + large page support + kselftest + debug patch.
 * https://github.com/intel/tdx/tree/kvm-upstream-workaround
   kvm-upstreaming + more patches for future submission to upstream. E.g. PMU support, off-TD debug, UPM support.
   tag: kvm-upstream-/date/-/base version/-workaround
