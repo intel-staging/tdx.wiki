@@ -18,7 +18,7 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 
 ### Feature branches
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream-workaround
-* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-next
+* [TDX qemu] QEMU feature branch are internal-only right now
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
 * [grub] https://github.com/intel/grub-tdx/
