@@ -10,7 +10,8 @@ You need the four following component, TDX KVM, TDX qemu, TDX guest, TDVF(guest 
 ### minimal patches for upstreaming
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream
 * [TDX KVM] https://github.com/intel/tdx/tree/kvm-upstream-next: kvm-upstream + large page support
-* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-upstream
+* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-upstream: matched with kvm-upstream
+* [TDX qemu] https://github.com/intel/qemu-tdx/tree/tdx-qemu-next: matched with kvm-upstream-next
 * [TDX guest] https://github.com/intel/tdx/tree/guest-upstream
 * [TDVF] https://github.com/tianocore/edk2-staging/tree/TDVF
 * [grub] https://github.com/intel/grub-tdx/
