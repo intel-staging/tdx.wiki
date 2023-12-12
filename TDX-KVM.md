@@ -44,6 +44,16 @@ If qemu direct boot(-kernel -append, -initrd options) is used, tdx grub isn't ne
   This tree is being deprecated.
 * https://git.kernel.org/pub/scm/virt/kvm/kvm.git/?h=kvm-tdx-5.17
   The tree that includes posted patches for v5.17
+
+|QEMU tags | KVM tags|
+|----------|---------|
+|tdx-qemu-next-2023.12.08-v8.2.0 | kvm-upstream-next-2023.11.15.v6.7-rc1 |
+|tdx-qemu-next-2023.12.06-v8.2.0 | kvm-upstream-next-2023.11.15.v6.7-rc1 |
+|tdx-qemu-next-2023.10.20-v8.1.0 | kvm-upstream-next-2023.10.16-v6.6-rc2 |
+|tdx-qemu-next-2023.9.21-v8.1.0  | kvm-upstream-next-2023.09.18-v6.6-rc1 |
+
+
+
 ### configurations
 enable following configs
 * CONFIG_INTEL_TDX_HOST=y
