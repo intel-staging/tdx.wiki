@@ -76,6 +76,16 @@ For automation, add it to kernel command line, or edit modules.conf.
 |tdx-qemu-next-2023.10.20-v8.1.0 | kvm-upstream-2023.10.16-v6.6-rc2 / kvm-upstream-next-2023.10.16-v6.6-rc2 |
 |tdx-qemu-next-2023.9.21-v8.1.0  | kvm-upstream-next-2023.09.18-v6.6-rc1 |
 
+|old QEMU tags | KVM -workaround tags|
+|----------|---------|
+|tdx-qemu-2023.9.21-v8.1.0-match-with-kvm-upstream-workaround-2023.9.19-v6.6-rc1 | kvm-upstream-workaround-2023.9.19-v6.6-rc1 |
+|tdx-qemu-2023.08.15-v8.1-rc0-match-with-kvm-upstream-2023.08.10-v6.5-rc5-workaround | kvm-upstream-2023.08.10-v6.5-rc5-workaround |
+|tdx-qemu-2023.08.02-v8.1-rc0-match-with-kvm-upstream-2023.08.01-v6.5-rc2-workaround | kvm-upstream-2023.08.01-v6.5-rc2-workaround |
+|tdx-qemu-2023.07.27-v8.1-rc0-match-with-kvm-upstream-2023.07.25-v6.5-rc2-workaround | kvm-upstream-2023.07.25-v6.5-rc2-workaround |
+|tdx-qemu-2023.07.25-v8.1-rc0-match-with-kvm-upstream-2023.07.15-v6.5-rc1-workaround | kvm-upstream-2023.07.15-v6.5-rc1-workaround |
+|tdx-qemu-2023.06.13-v8.0-match-with-kvm-upstream-2023.06.05-v6.4-rc5-workaround | kvm-upstream-2023.06.05-v6.4-rc5-workaround |
+|... | ... |
+
 
 
 
