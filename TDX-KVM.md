@@ -67,7 +67,7 @@ For automation, add it to kernel command line, or edit modules.conf.
 |tdx-qemu-upstream-2024.01.25-v8.2.0 | no matched kvm, because kvm-upstream-2024.01.22.v6.8-rc1 contains the patches bump TDX ioctls |
 |tdx-qemu-upstream-2023.12.08-v8.2.0 | kvm-upstream-2023.11.15.v6.7-rc1 |
 |tdx-qemu-upstream-2023.12.06-v8.2.0 | kvm-upstream-2023.11.15.v6.7-rc1 |
-|tdx-qemu-upstream-2023.10.20-v8.1.0 | no matched kvm, please use tdx-qemu-next-* variant because even corresponding kvm-upstream-2023.10.16-v6.6-rc2 dumps the IOCTLs numbers |
+|tdx-qemu-upstream-2023.10.20-v8.1.0 | no matched kvm, please use tdx-qemu-next-* variant because even corresponding kvm-upstream-2023.10.16-v6.6-rc2 bumps the IOCTLs numbers |
 |tdx-qemu-upstream-2023.9.21-v8.1.0  | kvm-upstream-2023.09.18-v6.6-rc1 |
 
 |QEMU -next-* tags | KVM tags|
