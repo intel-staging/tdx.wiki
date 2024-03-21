@@ -117,7 +117,7 @@ qemu-system-x86_64 \
   This tree is stable but old.
 ### configurations
 - CONFIG_INTEL_TDX_GUEST=y
-- CONFIG_INTEL_TDX_ATTESTATION=y
+- CONFIG_TDX_GUEST_DRIVER=y (Enables attestation support)
 ## TDVF
 * https://github.com/tianocore/edk2-staging/tree/TDVF
   Upstreaming tree.Please refer to https://github.com/tianocore/edk2-staging/blob/TDVF/README.md
