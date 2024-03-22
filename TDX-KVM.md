@@ -112,9 +112,8 @@ qemu-system-x86_64 \
   (add more qemu command line you want)
 
 ## guest TD
-* Core guest support is already upstreamed. So use the latest upstream kernel.
-* If you want debug and hardening fixes, try https://github.com/intel/tdx/tree/guest-next
-  This tree is stable but old.
+* Core guest support is already upstreamed. Use the latest upstream kernel.
+* If debug and hardening fixes are needed, try https://github.com/intel/tdx/tree/guest-next
 ### configurations
 - CONFIG_INTEL_TDX_GUEST=y
 - CONFIG_TDX_GUEST_DRIVER=y (Enables attestation support)
